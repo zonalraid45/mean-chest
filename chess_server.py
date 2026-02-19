@@ -1,7 +1,10 @@
+import os
+
 from flask import Flask, request
 import chess, chess.engine
 
 app = Flask(__name__)
+STOCKFISH_PATH = os.getenv("STOCKFISH_PATH", "stockfish")
 
 def algebraic_to_fen(algebraic_notation):
     board = chess.Board()
@@ -14,7 +17,7 @@ def algebraic_to_fen(algebraic_notation):
 
 def get_best_move(fen, depth, discrete):
     board = chess.Board(fen)
-    engine = chess.engine.SimpleEngine.popen_uci("PATH_TO_STOCKFISH")
+    engine = chess.engine.SimpleEngine.popen_uci(STOCKFISH_PATH)
 
     if not discrete:
         result = engine.play(board, chess.engine.Limit(time=depth))
