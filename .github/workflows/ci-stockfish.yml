@@ -1,0 +1,47 @@
+name: MeanChess backend check
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'chess_server.py'
+      - 'requirements.txt'
+      - '.github/workflows/ci-stockfish.yml'
+  pull_request:
+    paths:
+      - 'chess_server.py'
+      - 'requirements.txt'
+      - '.github/workflows/ci-stockfish.yml'
+
+jobs:
+  stockfish-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y stockfish
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Verify server can use Stockfish
+        env:
+          STOCKFISH_PATH: /usr/games/stockfish
+        run: |
+          python - <<'PY'
+          from chess_server import algebraic_to_fen, get_best_move
+
+          fen = algebraic_to_fen("e4 e5 Nf3 Nc6")
+          move = get_best_move(fen, 0.05, 0)
+          print(f"Best move: {move}")
+          PY
